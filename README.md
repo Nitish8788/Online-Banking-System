@@ -32,4 +32,4 @@ JDK 17+, Maven 3.8+, MySQL 8+, Apache Tomcat 10.1+ (Jakarta Servlet 6)
 4. Copy `target/bank.war` to Tomcat `webapps/` and open http://localhost:8080/bank/
 
 ## Team
-Add team member names and roles here.
+Nitish Yadav
