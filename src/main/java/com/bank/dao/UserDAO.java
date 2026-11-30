@@ -3,6 +3,7 @@ package com.bank.dao;
 import com.bank.model.BankException;
 import com.bank.model.User;
 import com.bank.util.DBConnection;
+import com.bank.util.PasswordUtil;
 import java.sql.*;
 
 /** Data access for users (register + login). */
@@ -33,13 +34,29 @@ public class UserDAO {
         }
     }
 
-    /** Returns the user if credentials match, otherwise null. */
-    public User login(String email, String passwordHash) throws SQLException {
-        String sql = "SELECT id, full_name, email FROM users WHERE email=? AND password_hash=?";
+    /**
+     * Returns the user if email + password match, otherwise null.
+     * Old SHA-256 accounts still work and are upgraded to BCrypt on their next login.
+     */
+    public User login(String email, String rawPassword) throws SQLException {
+        String sql = "SELECT id, full_name, email, password_hash FROM users WHERE email=?";
         try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, email); ps.setString(2, passwordHash);
+            ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
-            return rs.next() ? new User(rs.getInt(1), rs.getString(2), rs.getString(3)) : null;
+            if (!rs.next()) return null;
+            int id = rs.getInt(1);
+            String name = rs.getString(2), mail = rs.getString(3), stored = rs.getString(4);
+            if (!PasswordUtil.verify(rawPassword, stored)) return null;
+            if (!PasswordUtil.isBcrypt(stored)) upgradeHash(c, id, rawPassword);
+            return new User(id, name, mail);
+        }
+    }
+
+    private void upgradeHash(Connection c, int userId, String rawPassword) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE users SET password_hash=? WHERE id=?")) {
+            ps.setString(1, PasswordUtil.hash(rawPassword));
+            ps.setInt(2, userId);
+            ps.executeUpdate();
         }
     }
 }

@@ -67,11 +67,18 @@ public class AccountDAO {
         }
     }
 
+    /** Last 20 transactions (used on the dashboard). */
     public List<Txn> history(int accountId) throws SQLException {
+        return history(accountId, 20);
+    }
+
+    /** Latest transactions, newest first, up to the given limit (used by the CSV statement too). */
+    public List<Txn> history(int accountId, int limit) throws SQLException {
         List<Txn> list = new ArrayList<>();
-        String sql = "SELECT type, amount, description, created_at FROM transactions WHERE account_id=? ORDER BY id DESC LIMIT 20";
+        String sql = "SELECT type, amount, description, created_at FROM transactions WHERE account_id=? ORDER BY id DESC LIMIT ?";
         try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, accountId);
+            ps.setInt(2, limit);
             ResultSet rs = ps.executeQuery();
             while (rs.next())
                 list.add(new Txn(rs.getString(1), rs.getBigDecimal(2), rs.getString(3), rs.getString(4)));

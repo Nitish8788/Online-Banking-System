@@ -36,7 +36,7 @@
       <input type="number" name="amount" step="0.01" min="0.01" placeholder="Amount" required><button class="btn">Send</button></form>
   </section>
 
-  <section class="card"><h3>Recent transactions</h3>
+  <section class="card"><h3>Recent transactions <a href="statement" style="float:right;font-size:.85rem;font-weight:500;color:#ffd966;text-decoration:none;border:1px solid #ffd966;padding:4px 10px;border-radius:8px">&#11015; Download CSV</a></h3>
     <div class="table-scroll"><table>
       <tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th></tr>
       <% for (Txn t : history) { boolean in = t.type().equals("DEPOSIT") || t.type().equals("TRANSFER_IN"); %>

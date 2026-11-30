@@ -3,6 +3,7 @@ package com.bank.servlet;
 import com.bank.dao.UserDAO;
 import com.bank.model.BankException;
 import com.bank.util.PasswordUtil;
+import com.bank.util.Validator;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -15,9 +16,9 @@ public class RegisterServlet extends HttpServlet {
 
     @Override protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String name = req.getParameter("name"), email = req.getParameter("email"), pass = req.getParameter("password");
-        if (name == null || name.isBlank() || email == null || email.isBlank() || pass == null || pass.length() < 6) {
-            fail(req, resp, "Fill all fields (password min 6 chars)."); return;
-        }
+        if (!Validator.isValidName(name)) { fail(req, resp, "Please enter your name."); return; }
+        if (!Validator.isValidEmail(email)) { fail(req, resp, "Please enter a valid email."); return; }
+        if (!Validator.isValidPassword(pass)) { fail(req, resp, "Password must be at least 6 characters."); return; }
         try {
             dao.register(name.trim(), email.trim().toLowerCase(), PasswordUtil.hash(pass));
             resp.sendRedirect("login.jsp?registered=1");
