@@ -128,6 +128,15 @@ git clone https://github.com/Nitish8788/Online-Banking-System.git
 cd Online-Banking-System
 ```
 
+## Login details
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@gramin.bank | admin123 |
+| Customer | Register from the "Create account" page | your own password |
+
+The admin account is created automatically the first time the app starts
+(see `DbInitListener.java`). Please change this password in a real deployment.
+
 ### 2. Configure the Database
 
 1. Start your MySQL server.
