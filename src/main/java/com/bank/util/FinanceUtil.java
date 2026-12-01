@@ -41,4 +41,13 @@ public final class FinanceUtil {
         double periods = 4.0 * months / 12.0;
         return BigDecimal.valueOf(principal.doubleValue() * Math.pow(1 + r, periods)).setScale(2, RoundingMode.HALF_UP);
     }
+
+    public static final BigDecimal MAX_LOAN = new BigDecimal("500000");
+
+    /** Yearly loan interest rate (%) by term: short loans are cheaper. */
+    public static BigDecimal loanRate(int months) {
+        if (months <= 12) return new BigDecimal("10.50");
+        if (months <= 36) return new BigDecimal("11.50");
+        return new BigDecimal("12.50");
+    }
 }

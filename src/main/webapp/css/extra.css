@@ -1,24 +1,35 @@
-/* Extra styles for the new pages (nav links, chart, filters, badges). */
+/* Extra styles: nav, burger menu, toasts, charts, filters, landing page. */
 .nav{flex-wrap:wrap;gap:10px}
 .nav .links{display:flex;gap:16px;flex-wrap:wrap}
 .nav .links a{text-decoration:none;font-weight:500}
+.nav .who a{text-decoration:none}
+.burger{display:none;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;font-size:1.3rem;padding:2px 10px;cursor:pointer}
 label{display:block}
 select{width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-size:1rem}
 body:not(.auth) select{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
 body:not(.auth) select option{color:#1b2433}
 body:not(.auth) .card h2{margin:4px 0}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 .row-form{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
 .row-form > div{flex:1;min-width:150px}
 .row-form .btn.small{margin-bottom:12px}
 .btn.small{width:auto;padding:8px 16px;font-size:.9rem;display:inline-block;text-decoration:none;text-align:center}
 .btn.danger{background:#ff7b72;color:#1b2433}
 .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff}
+.btn.gold{background:#f5b301;color:#1b2433;font-weight:600}
+.btn-row{display:flex;gap:8px}
+.receiver{min-height:1.2em;margin:-6px 0 8px}
 .bar-row{display:flex;align-items:center;gap:12px;margin:12px 0}
 .bar-label{width:34px}
 .bar{flex:1;height:14px;background:rgba(255,255,255,.15);border-radius:8px;overflow:hidden}
 .fill{height:100%;border-radius:8px}
-.fill.in{background:#8df0b8}
-.fill.out{background:#ffb4ab}
+.fill.in,.vbar.in,.dot.in{background:#8df0b8}
+.fill.out,.vbar.out,.dot.out{background:#ffb4ab}
+.vchart{display:flex;gap:12px;align-items:stretch;height:190px}
+.vcol{flex:1;display:flex;flex-direction:column;align-items:center;font-size:.75rem}
+.vbars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.vbar{width:38%;min-height:2px;border-radius:4px 4px 0 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
 .badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;margin-left:8px}
 .badge.frozen{background:#b3261e;color:#fff}
 .actions{float:right;font-size:.85rem;font-weight:500;display:flex;gap:12px}
@@ -26,4 +37,26 @@ body:not(.auth) .card h2{margin:4px 0}
 .pager{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:16px}
 .pager a{text-decoration:none}
 td form{margin:0}
-@media(max-width:600px){.nav .links{order:3;width:100%}}
+
+/* toast notifications */
+.toasts{position:fixed;top:78px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;transition:opacity .5s,transform .5s}
+.toasts.hide{opacity:0;transform:translateY(-10px);pointer-events:none}
+.toast{padding:12px 18px;border-radius:10px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:320px}
+.toast.ok{background:#16794a}
+.toast.err{background:#b3261e}
+
+/* landing page */
+.hero{text-align:center;padding:60px 10px 30px}
+.hero h1{font-size:2.4rem;max-width:760px;margin:0 auto 14px;line-height:1.2}
+.hero p{max-width:620px;margin:0 auto 26px;color:rgba(255,255,255,.8);font-size:1.1rem}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.features{margin-top:30px}
+
+@media(max-width:700px){
+  .burger{display:inline-block}
+  .nav .links{display:none;order:3;width:100%;flex-direction:column;gap:10px;padding-bottom:6px}
+  .nav .links.open{display:flex}
+  .hero h1{font-size:1.7rem}
+  .toasts{left:12px;right:12px;top:70px}
+  .toast{max-width:none}
+}

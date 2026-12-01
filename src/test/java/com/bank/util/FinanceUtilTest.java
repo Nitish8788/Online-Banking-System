@@ -37,4 +37,12 @@ class FinanceUtilTest {
         BigDecimal p = new BigDecimal("5000");
         assertTrue(FinanceUtil.fdMaturity(p, FinanceUtil.fdRate(6), 6).compareTo(p) > 0);
     }
+    @Test void loanRateDependsOnTerm() {
+        assertEquals(0, new BigDecimal("10.50").compareTo(FinanceUtil.loanRate(12)));
+        assertEquals(0, new BigDecimal("11.50").compareTo(FinanceUtil.loanRate(24)));
+        assertEquals(0, new BigDecimal("12.50").compareTo(FinanceUtil.loanRate(60)));
+    }
+    @Test void maxLoanIsFiveLakh() {
+        assertEquals(0, new BigDecimal("500000").compareTo(FinanceUtil.MAX_LOAN));
+    }
 }

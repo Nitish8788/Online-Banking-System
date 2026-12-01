@@ -1,11 +1,12 @@
 <% com.bank.model.User navUser = (com.bank.model.User) session.getAttribute("user"); %>
 <header class="nav"><strong>Gramin Bank</strong>
+  <button type="button" class="burger" aria-label="Menu" onclick="document.querySelector('.nav .links').classList.toggle('open')">&#9776;</button>
   <nav class="links">
     <% if (navUser != null && navUser.isAdmin()) { %>
       <a href="admin">Admin Panel</a>
     <% } else { %>
-      <a href="dashboard">Dashboard</a><a href="transactions">Transactions</a><a href="fd">Fixed Deposit</a><a href="emi">EMI Calculator</a><a href="profile">Profile</a>
+      <a href="dashboard">Dashboard</a><a href="transactions">Transactions</a><a href="fd">Fixed Deposit</a><a href="loans">Loans</a><a href="beneficiaries">Beneficiaries</a><a href="emi">EMI</a><a href="profile">Profile</a>
     <% } %>
   </nav>
-  <span>Hi, <%= com.bank.util.PasswordUtil.esc(navUser == null ? "" : navUser.fullName()) %> &middot; <a href="logout">Logout</a></span>
+  <span class="who">Hi, <%= com.bank.util.PasswordUtil.esc(navUser == null ? "" : navUser.fullName()) %> &middot; <a href="logout">Logout</a></span>
 </header>

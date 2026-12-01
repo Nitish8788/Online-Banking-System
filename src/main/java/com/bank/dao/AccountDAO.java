@@ -147,6 +147,34 @@ public class AccountDAO {
         return i;
     }
 
+    /** Last 6 months of money in / out, oldest first (only months that have transactions). */
+    public List<MonthStat> monthly(int accountId) throws SQLException {
+        List<MonthStat> list = new ArrayList<>();
+        String sql = "SELECT DATE_FORMAT(created_at,'%Y-%m') AS ym, "
+                   + "SUM(CASE WHEN type IN ('DEPOSIT','TRANSFER_IN') THEN amount ELSE 0 END), "
+                   + "SUM(CASE WHEN type IN ('WITHDRAW','TRANSFER_OUT') THEN amount ELSE 0 END) "
+                   + "FROM transactions WHERE account_id=? "
+                   + "AND created_at >= DATE_SUB(DATE_FORMAT(CURDATE(),'%Y-%m-01'), INTERVAL 5 MONTH) "
+                   + "GROUP BY ym ORDER BY ym";
+        try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, accountId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next())
+                list.add(new MonthStat(rs.getString(1), rs.getBigDecimal(2), rs.getBigDecimal(3)));
+        }
+        return list;
+    }
+
+    /** Name of the holder of an account number, or null if there is no such account. */
+    public String holderName(String accountNo) throws SQLException {
+        String sql = "SELECT u.full_name FROM accounts a JOIN users u ON u.id=a.user_id WHERE a.account_no=?";
+        try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, accountNo);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? rs.getString(1) : null;
+        }
+    }
+
     // ---- helpers ----
     private void credit(Connection c, int id, BigDecimal amt) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("UPDATE accounts SET balance=balance+? WHERE id=?")) {

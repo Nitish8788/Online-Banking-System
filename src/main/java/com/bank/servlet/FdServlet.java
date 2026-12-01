@@ -1,6 +1,7 @@
 package com.bank.servlet;
 
 import com.bank.dao.AccountDAO;
+import com.bank.dao.AuditDAO;
 import com.bank.dao.FdDAO;
 import com.bank.model.*;
 import com.bank.util.Validator;
@@ -15,6 +16,7 @@ import java.sql.SQLException;
 public class FdServlet extends HttpServlet {
     private final AccountDAO accounts = new AccountDAO();
     private final FdDAO fds = new FdDAO();
+    private final AuditDAO audit = new AuditDAO();
 
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         User u = Auth.user(req);
@@ -41,11 +43,15 @@ public class FdServlet extends HttpServlet {
             if (acc.frozen()) throw new BankException("Your account is frozen. Please contact the bank.");
             String action = req.getParameter("action");
             if ("create".equals(action)) {
-                fds.create(acc.id(), Validator.parseAmount(req.getParameter("amount")),
-                        Validator.parseInt(req.getParameter("months"), "term"));
+                java.math.BigDecimal amount = Validator.parseAmount(req.getParameter("amount"));
+                int months = Validator.parseInt(req.getParameter("months"), "term");
+                fds.create(acc.id(), amount, months);
+                audit.log(u.email(), "FD_CREATED", amount + " for " + months + " months");
                 session.setAttribute("flash", "Fixed deposit created.");
             } else if ("close".equals(action)) {
-                fds.close(acc.id(), Validator.parseInt(req.getParameter("id"), "FD id"));
+                int fdId = Validator.parseInt(req.getParameter("id"), "FD id");
+                fds.close(acc.id(), fdId);
+                audit.log(u.email(), "FD_CLOSED", "FD #" + fdId);
                 session.setAttribute("flash", "Fixed deposit closed. Money added to your account.");
             } else {
                 throw new BankException("Unknown action.");

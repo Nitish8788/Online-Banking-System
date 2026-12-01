@@ -18,6 +18,7 @@
        Closing before maturity returns only your principal.</p>
     <form method="post" action="fd" class="row-form"
           onsubmit="return confirm('Lock Rs. ' + this.amount.value + ' for ' + this.months.value + ' months?');">
+      <%@ include file="/WEB-INF/jspf/csrf.jspf" %>
       <input type="hidden" name="action" value="create">
       <div><label>Amount</label><input type="number" name="amount" step="0.01" min="0.01" required></div>
       <div><label>Term</label>
@@ -34,12 +35,13 @@
   <section class="card"><h3>My Fixed Deposits</h3>
     <div class="table-scroll"><table>
       <tr><th>#</th><th>Amount</th><th>Rate</th><th>Term</th><th>Maturity amount</th><th>Matures on</th><th>Status</th><th></th></tr>
-      <% for (FixedDeposit f : fds) { boolean active = "ACTIVE".equals(f.status()); %>
+      <% for (FixedDeposit f : fds) { boolean active = "ACTIVE".equals(f.status()); String msg = f.matured() ? "Collect this matured FD?" : "Close early? You will get only the principal, no interest."; %>
       <tr><td><%= f.id() %></td><td>&#8377; <%= f.amount() %></td><td><%= f.rate() %>%</td><td><%= f.months() %> m</td>
           <td>&#8377; <%= f.maturityAmount() %></td><td><%= f.maturesOn() %></td>
           <td><%= active ? (f.matured() ? "MATURED" : "ACTIVE") : "CLOSED" %></td>
           <td><% if (active) { %>
-            <form method="post" action="fd" onsubmit="return confirm('<%= f.matured() ? "Collect this matured FD?" : "Close early? You will get only the principal, no interest." %>');">
+            <form method="post" action="fd" onsubmit="return confirm('<%= msg %>');">
+              <%@ include file="/WEB-INF/jspf/csrf.jspf" %>
               <input type="hidden" name="action" value="close"><input type="hidden" name="id" value="<%= f.id() %>">
               <button class="btn small"><%= f.matured() ? "Collect" : "Close" %></button></form>
           <% } %></td></tr>

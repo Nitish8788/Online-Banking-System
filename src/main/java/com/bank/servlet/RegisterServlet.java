@@ -1,5 +1,6 @@
 package com.bank.servlet;
 
+import com.bank.dao.AuditDAO;
 import com.bank.dao.UserDAO;
 import com.bank.model.BankException;
 import com.bank.util.PasswordUtil;
@@ -13,6 +14,7 @@ import java.sql.SQLException;
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
     private final UserDAO dao = new UserDAO();
+    private final AuditDAO audit = new AuditDAO();
 
     @Override protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String name = req.getParameter("name"), email = req.getParameter("email"), pass = req.getParameter("password");
@@ -21,6 +23,7 @@ public class RegisterServlet extends HttpServlet {
         if (!Validator.isValidPassword(pass)) { fail(req, resp, "Password must be at least 6 characters."); return; }
         try {
             dao.register(name.trim(), email.trim().toLowerCase(), PasswordUtil.hash(pass));
+            audit.log(email.trim().toLowerCase(), "REGISTER", "");
             resp.sendRedirect("login.jsp?registered=1");
         } catch (BankException e) {
             fail(req, resp, e.getMessage());

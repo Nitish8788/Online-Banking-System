@@ -20,7 +20,7 @@
       <p class="muted">Account number</p><p><%= acc == null ? "-" : acc.accountNo() %></p>
       <p class="muted">Account status</p><p><%= acc != null && acc.frozen() ? "FROZEN" : "ACTIVE" %></p>
     </div>
-    <form class="card" method="post" action="profile"><h3>Change password</h3>
+    <form class="card" method="post" action="profile"><%@ include file="/WEB-INF/jspf/csrf.jspf" %><h3>Change password</h3>
       <label>Current password</label><input type="password" name="current" required>
       <label>New password (min 6)</label><input type="password" name="next" minlength="6" required>
       <label>Confirm new password</label><input type="password" name="confirm" minlength="6" required>

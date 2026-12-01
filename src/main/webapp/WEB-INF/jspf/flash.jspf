@@ -4,5 +4,10 @@
   session.removeAttribute("flash");
   session.removeAttribute("flashError");
 %>
-<% if (flashOk != null) { %><div class="alert ok"><%= com.bank.util.PasswordUtil.esc(flashOk) %></div><% } %>
-<% if (flashErr != null) { %><div class="alert err"><%= com.bank.util.PasswordUtil.esc(flashErr) %></div><% } %>
+<% if (flashOk != null || flashErr != null) { %>
+<div class="toasts" id="toasts">
+  <% if (flashOk != null) { %><div class="toast ok"><%= com.bank.util.PasswordUtil.esc(flashOk) %></div><% } %>
+  <% if (flashErr != null) { %><div class="toast err"><%= com.bank.util.PasswordUtil.esc(flashErr) %></div><% } %>
+</div>
+<script>setTimeout(function(){var t=document.getElementById('toasts');if(t){t.classList.add('hide');}},4000);</script>
+<% } %>

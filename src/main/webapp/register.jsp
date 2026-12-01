@@ -6,6 +6,7 @@
 <title>Register | Gramin Bank</title><link rel="stylesheet" href="css/style.css">
 </head><body class="auth">
 <form class="card auth-card" method="post" action="register">
+  <%@ include file="/WEB-INF/jspf/csrf.jspf" %>
   <h1>Open an Account</h1><p class="muted">Takes less than a minute</p>
   <% if (request.getAttribute("error") != null) { %><div class="alert err"><%= PasswordUtil.esc((String) request.getAttribute("error")) %></div><% } %>
   <label>Full name</label><input name="name" required>

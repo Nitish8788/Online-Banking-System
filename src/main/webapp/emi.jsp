@@ -14,12 +14,13 @@
 <main class="wrap">
   <section class="card"><h3>Loan EMI Calculator</h3>
     <% if (error != null) { %><div class="alert err"><%= PasswordUtil.esc(error) %></div><% } %>
-    <form method="post" action="emi" class="row-form">
+    <form method="post" action="emi" class="row-form"><%@ include file="/WEB-INF/jspf/csrf.jspf" %>
       <div><label>Loan amount (&#8377;)</label><input type="number" name="amount" step="0.01" min="1" value="<%= PasswordUtil.esc(request.getParameter("amount")) %>" required></div>
       <div><label>Interest rate (% per year)</label><input type="number" name="rate" step="0.01" min="0" max="50" value="<%= PasswordUtil.esc(request.getParameter("rate")) %>" required></div>
       <div><label>Months</label><input type="number" name="months" min="1" max="360" value="<%= PasswordUtil.esc(request.getParameter("months")) %>" required></div>
       <div><button class="btn small">Calculate</button></div>
     </form>
+    <p class="muted">Happy with the numbers? <a href="loans">Apply for a loan</a>.</p>
   </section>
   <% if (emi != null) { %>
   <section class="grid">

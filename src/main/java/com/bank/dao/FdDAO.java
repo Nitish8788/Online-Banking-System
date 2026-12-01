@@ -6,6 +6,7 @@ import com.bank.util.DBConnection;
 import com.bank.util.FinanceUtil;
 import java.math.BigDecimal;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,14 +15,16 @@ public class FdDAO {
 
     public List<FixedDeposit> list(int accountId) throws SQLException {
         List<FixedDeposit> list = new ArrayList<>();
-        String sql = "SELECT id, amount, rate, months, maturity_amount, matures_on, status, (matures_on <= CURDATE()) "
+        String sql = "SELECT id, amount, rate, months, maturity_amount, matures_on, status "
                    + "FROM fixed_deposits WHERE account_id=? ORDER BY id DESC";
         try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, accountId);
             ResultSet rs = ps.executeQuery();
-            while (rs.next())
+            while (rs.next()) {
+                LocalDate matures = rs.getDate(6).toLocalDate();
                 list.add(new FixedDeposit(rs.getInt(1), rs.getBigDecimal(2), rs.getBigDecimal(3), rs.getInt(4),
-                        rs.getBigDecimal(5), rs.getString(6), rs.getString(7), rs.getBoolean(8)));
+                        rs.getBigDecimal(5), matures.toString(), rs.getString(7), !matures.isAfter(LocalDate.now())));
+            }
         }
         return list;
     }
@@ -42,9 +45,11 @@ public class FdDAO {
                 int fdId;
                 try (PreparedStatement ps = c.prepareStatement(
                         "INSERT INTO fixed_deposits(account_id,amount,rate,months,maturity_amount,started_on,matures_on) "
-                      + "VALUES(?,?,?,?,?,CURDATE(),DATE_ADD(CURDATE(), INTERVAL ? MONTH))", Statement.RETURN_GENERATED_KEYS)) {
+                      + "VALUES(?,?,?,?,?,?,?)", Statement.RETURN_GENERATED_KEYS)) {
+                    LocalDate today = LocalDate.now();
                     ps.setInt(1, accountId); ps.setBigDecimal(2, amount); ps.setBigDecimal(3, rate);
-                    ps.setInt(4, months); ps.setBigDecimal(5, maturity); ps.setInt(6, months);
+                    ps.setInt(4, months); ps.setBigDecimal(5, maturity);
+                    ps.setDate(6, Date.valueOf(today)); ps.setDate(7, Date.valueOf(today.plusMonths(months)));
                     ps.executeUpdate();
                     ResultSet k = ps.getGeneratedKeys(); k.next();
                     fdId = k.getInt(1);
@@ -63,12 +68,12 @@ public class FdDAO {
                 BigDecimal principal, maturity;
                 boolean matured;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "SELECT amount, maturity_amount, (matures_on <= CURDATE()) FROM fixed_deposits "
+                        "SELECT amount, maturity_amount, matures_on FROM fixed_deposits "
                       + "WHERE id=? AND account_id=? AND status='ACTIVE' FOR UPDATE")) {
                     ps.setInt(1, fdId); ps.setInt(2, accountId);
                     ResultSet rs = ps.executeQuery();
                     if (!rs.next()) throw new BankException("Fixed deposit not found or already closed.");
-                    principal = rs.getBigDecimal(1); maturity = rs.getBigDecimal(2); matured = rs.getBoolean(3);
+                    principal = rs.getBigDecimal(1); maturity = rs.getBigDecimal(2); matured = !rs.getDate(3).toLocalDate().isAfter(LocalDate.now());
                 }
                 BigDecimal payout = matured ? maturity : principal;
                 try (PreparedStatement ps = c.prepareStatement("UPDATE fixed_deposits SET status='CLOSED' WHERE id=?")) {

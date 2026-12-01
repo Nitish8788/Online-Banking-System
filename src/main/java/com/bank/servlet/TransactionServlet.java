@@ -1,6 +1,7 @@
 package com.bank.servlet;
 
 import com.bank.dao.AccountDAO;
+import com.bank.dao.AuditDAO;
 import com.bank.model.*;
 import com.bank.util.Validator;
 import jakarta.servlet.ServletException;
@@ -14,6 +15,7 @@ import java.sql.SQLException;
 @WebServlet("/transaction")
 public class TransactionServlet extends HttpServlet {
     private final AccountDAO dao = new AccountDAO();
+    private final AuditDAO audit = new AuditDAO();
 
     @Override protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession();
@@ -33,6 +35,7 @@ public class TransactionServlet extends HttpServlet {
                     String to = req.getParameter("to");
                     if (to == null || to.isBlank()) throw new BankException("Enter the receiver account number.");
                     dao.transfer(acc.id(), to.trim(), amt);
+                    audit.log(u.email(), "TRANSFER", amt + " to " + to.trim());
                 }
                 default -> throw new BankException("Unknown action.");
             }
