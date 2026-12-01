@@ -17,10 +17,12 @@ public class TransactionServlet extends HttpServlet {
 
     @Override protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession();
-        User u = (User) session.getAttribute("user");
+        User u = Auth.user(req);
         if (u == null) { resp.sendRedirect("login.jsp"); return; }
         try {
             Account acc = dao.findByUser(u.id());
+            if (acc == null) throw new BankException("No bank account found.");
+            if (acc.frozen()) throw new BankException("Your account is frozen. Please contact the bank.");
             BigDecimal amt = Validator.parseAmount(req.getParameter("amount"));
             String action = req.getParameter("action");
             if (action == null) throw new BankException("Unknown action.");

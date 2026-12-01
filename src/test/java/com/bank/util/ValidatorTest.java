@@ -25,6 +25,13 @@ class ValidatorTest {
         assertFalse(Validator.isValidName("   "));
         assertFalse(Validator.isValidName(null));
     }
+    @Test void dateRules() {
+        assertTrue(Validator.isValidDate("2026-11-30"));
+        assertFalse(Validator.isValidDate("30-11-2026"));
+        assertFalse(Validator.isValidDate("2026-13-45"));
+        assertFalse(Validator.isValidDate(""));
+        assertFalse(Validator.isValidDate(null));
+    }
     @Test void parseAmountRoundsToTwoDecimals() throws BankException {
         assertEquals(new BigDecimal("10.46"), Validator.parseAmount("10.456"));
         assertEquals(new BigDecimal("500.00"), Validator.parseAmount(" 500 "));
@@ -36,5 +43,10 @@ class ValidatorTest {
         assertThrows(BankException.class, () -> Validator.parseAmount("0"));
         assertThrows(BankException.class, () -> Validator.parseAmount("-50"));
         assertThrows(BankException.class, () -> Validator.parseAmount("99999999"));
+    }
+    @Test void parseIntWorksAndRejectsText() throws BankException {
+        assertEquals(12, Validator.parseInt(" 12 ", "term"));
+        assertThrows(BankException.class, () -> Validator.parseInt("x", "term"));
+        assertThrows(BankException.class, () -> Validator.parseInt(null, "term"));
     }
 }

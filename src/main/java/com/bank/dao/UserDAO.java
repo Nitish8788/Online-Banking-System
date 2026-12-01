@@ -6,7 +6,7 @@ import com.bank.util.DBConnection;
 import com.bank.util.PasswordUtil;
 import java.sql.*;
 
-/** Data access for users (register + login). */
+/** Data access for users (register, login, change password). */
 public class UserDAO {
 
     /** Creates a user and a zero-balance account in one transaction. */
@@ -39,16 +39,31 @@ public class UserDAO {
      * Old SHA-256 accounts still work and are upgraded to BCrypt on their next login.
      */
     public User login(String email, String rawPassword) throws SQLException {
-        String sql = "SELECT id, full_name, email, password_hash FROM users WHERE email=?";
+        String sql = "SELECT id, full_name, email, password_hash, role FROM users WHERE email=?";
         try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
             if (!rs.next()) return null;
             int id = rs.getInt(1);
-            String name = rs.getString(2), mail = rs.getString(3), stored = rs.getString(4);
+            String name = rs.getString(2), mail = rs.getString(3), stored = rs.getString(4), role = rs.getString(5);
             if (!PasswordUtil.verify(rawPassword, stored)) return null;
             if (!PasswordUtil.isBcrypt(stored)) upgradeHash(c, id, rawPassword);
-            return new User(id, name, mail);
+            return new User(id, name, mail, role == null ? "USER" : role);
+        }
+    }
+
+    /** Changes the password after checking the current one. */
+    public void changePassword(int userId, String current, String newPassword) throws SQLException, BankException {
+        try (Connection c = DBConnection.get()) {
+            String stored;
+            try (PreparedStatement ps = c.prepareStatement("SELECT password_hash FROM users WHERE id=?")) {
+                ps.setInt(1, userId);
+                ResultSet rs = ps.executeQuery();
+                if (!rs.next()) throw new BankException("User not found.");
+                stored = rs.getString(1);
+            }
+            if (!PasswordUtil.verify(current, stored)) throw new BankException("Current password is wrong.");
+            upgradeHash(c, userId, newPassword);
         }
     }
 

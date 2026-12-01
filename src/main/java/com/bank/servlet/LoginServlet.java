@@ -25,7 +25,7 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = req.getSession(true);
             session.setMaxInactiveInterval(15 * 60);  // auto logout after 15 minutes idle
             session.setAttribute("user", u);
-            resp.sendRedirect("dashboard");
+            resp.sendRedirect(u.isAdmin() ? "admin" : "dashboard");
         } catch (SQLException e) {
             throw new ServletException(e);
         }

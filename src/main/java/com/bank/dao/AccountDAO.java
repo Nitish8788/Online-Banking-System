@@ -11,11 +11,13 @@ import java.util.List;
 public class AccountDAO {
 
     public Account findByUser(int userId) throws SQLException {
-        try (Connection c = DBConnection.get();
-             PreparedStatement ps = c.prepareStatement("SELECT id, account_no, balance FROM accounts WHERE user_id=?")) {
+        String sql = "SELECT id, account_no, balance, status FROM accounts WHERE user_id=?";
+        try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, userId);
             ResultSet rs = ps.executeQuery();
-            return rs.next() ? new Account(rs.getInt(1), rs.getString(2), rs.getBigDecimal(3)) : null;
+            return rs.next()
+                    ? new Account(rs.getInt(1), rs.getString(2), rs.getBigDecimal(3), "FROZEN".equals(rs.getString(4)))
+                    : null;
         }
     }
 
@@ -84,6 +86,65 @@ public class AccountDAO {
                 list.add(new Txn(rs.getString(1), rs.getBigDecimal(2), rs.getString(3), rs.getString(4)));
         }
         return list;
+    }
+
+    /** Total money in and total money out, as {in, out}. */
+    public BigDecimal[] summary(int accountId) throws SQLException {
+        String sql = "SELECT COALESCE(SUM(CASE WHEN type IN ('DEPOSIT','TRANSFER_IN') THEN amount END),0), "
+                   + "COALESCE(SUM(CASE WHEN type IN ('WITHDRAW','TRANSFER_OUT') THEN amount END),0) "
+                   + "FROM transactions WHERE account_id=?";
+        try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, accountId);
+            ResultSet rs = ps.executeQuery();
+            rs.next();
+            return new BigDecimal[] {rs.getBigDecimal(1), rs.getBigDecimal(2)};
+        }
+    }
+
+    /** One page of transactions, filtered by type and/or date range (blank filter = ignore). */
+    public List<Txn> search(int accountId, String type, String from, String to, int limit, int offset) throws SQLException {
+        List<Txn> list = new ArrayList<>();
+        String sql = "SELECT type, amount, description, created_at FROM transactions"
+                   + where(type, from, to) + " ORDER BY id DESC LIMIT ? OFFSET ?";
+        try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            int i = bind(ps, accountId, type, from, to);
+            ps.setInt(i++, limit);
+            ps.setInt(i, offset);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next())
+                list.add(new Txn(rs.getString(1), rs.getBigDecimal(2), rs.getString(3), rs.getString(4)));
+        }
+        return list;
+    }
+
+    /** Number of transactions matching the same filters (used for pagination). */
+    public int count(int accountId, String type, String from, String to) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM transactions" + where(type, from, to);
+        try (Connection c = DBConnection.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            bind(ps, accountId, type, from, to);
+            ResultSet rs = ps.executeQuery();
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    private static boolean has(String v) { return v != null && !v.isEmpty(); }
+
+    private static String where(String type, String from, String to) {
+        StringBuilder sb = new StringBuilder(" WHERE account_id=?");
+        if (has(type)) sb.append(" AND type=?");
+        if (has(from)) sb.append(" AND DATE(created_at) >= ?");
+        if (has(to))   sb.append(" AND DATE(created_at) <= ?");
+        return sb.toString();
+    }
+
+    private static int bind(PreparedStatement ps, int accountId, String type, String from, String to) throws SQLException {
+        int i = 1;
+        ps.setInt(i++, accountId);
+        if (has(type)) ps.setString(i++, type);
+        if (has(from)) ps.setString(i++, from);
+        if (has(to))   ps.setString(i++, to);
+        return i;
     }
 
     // ---- helpers ----

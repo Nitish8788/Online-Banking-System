@@ -1,0 +1,8 @@
+<%
+  String flashOk = (String) session.getAttribute("flash");
+  String flashErr = (String) session.getAttribute("flashError");
+  session.removeAttribute("flash");
+  session.removeAttribute("flashError");
+%>
+<% if (flashOk != null) { %><div class="alert ok"><%= com.bank.util.PasswordUtil.esc(flashOk) %></div><% } %>
+<% if (flashErr != null) { %><div class="alert err"><%= com.bank.util.PasswordUtil.esc(flashErr) %></div><% } %>
